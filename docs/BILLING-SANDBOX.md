@@ -1,13 +1,24 @@
 # E-Learn: integração de pagamentos em teste
 
-## Estado em 5 de novembro de 2026
+## Revalidação em 14 de dezembro de 2026
+
+- PR #1 continua aberto em rascunho na branch `feat/stripe-sandbox`; `main` permanece na base original. A implementação existente foi reaproveitada e revisada.
+- Corrigido Checkout para `allowed_payment_method_types[0]=card`, conforme o contrato Endive atual; API fixada em `2026-11-18.endive`. Identificador de integração estável por pedido mantém os mesmos parâmetros em reenvios idempotentes. [Referência Stripe](https://docs.stripe.com/api/checkout/sessions/create).
+- O limite de 1 MB agora também se aplica ao corpo recebido como Buffer, além do stream original do webhook.
+- **10 testes locais passaram**, incluindo os seis anteriores e quatro novos: os três produtos e metadados; rejeição de preços incompatíveis/certificados de outra conta; preservação da RPC de geração com cobrança desativada e erro 402 quando ativada; limite e integridade dos bytes do webhook. Migração testada em PostgreSQL via PGlite; `git diff --check` passou.
+- A conexão Vercel atual lista a equipe, mas retorna projetos vazios; consulta de variáveis do projeto conhecido retorna 404 e listagem de deploys retorna **403: sem permissão**. Não há CLI Vercel disponível como alternativa. A configuração atual das variáveis não pôde ser reconfirmada. Nenhum segredo foi lido.
+- Stripe, Supabase e Webflow foram encontrados no catálogo de integrações, mas ainda não estão conectados nesta sessão. É necessário esse acesso para conferir os preços reais, aplicar a migração num banco isolado e ligar os botões existentes.
+- Variáveis necessárias no preview: `STRIPE_SECRET_KEY` de sandbox, `STRIPE_WEBHOOK_SECRET` do endpoint de teste, `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` de uma branch isolada, além de `OPENAI_API_KEY` para testar geração. Só ativar `BILLING_SANDBOX=true` e `BILLING_ENFORCED=true` depois da migração e inspeção do esquema remoto.
+- Não foi executada compra ponta a ponta nem aplicada migração remota. Produção permanece sem alterações. O sucesso de um build/preview não comprova integração de pagamentos.
+
+## Histórico confirmado em 5 de novembro de 2026
 
 Implementação em branch de teste e [PR #1 em rascunho](https://github.com/jemmyprestes/generate-course-api/pull/1). A Vercel criou um preview com estado READY. **Pagamentos não ativados, não publicados em produção e ainda sem teste financeiro ponta a ponta.**
 
 - Repositório conferido: `jemmyprestes/generate-course-api`, base `3f208c97f79a57ee2b6d8151ec6346efe1e48454`.
 - GitHub conectado com permissão de escrita.
 - Vercel conectada: projeto real `generate-course-api` (`prj_n0x6zn7mLjDosjrYuBxtxM1ydREj`), equipe `jemmy's projects`. `project-hfc6r.vercel.app` é um domínio desse projeto, não seu nome. Foi localizado na listagem geral após as consultas pelo nome antigo retornarem 404.
-- Metadados confirmados: `STRIPE_SECRET_KEY` está restrita ao alvo production; não existe `STRIPE_WEBHOOK_SECRET`. As variáveis Supabase e OpenAI também abrangem preview; não se confirmou que apontam para recursos isolados de teste e não foram alteradas.
+- Metadados confirmados naquela data: `STRIPE_SECRET_KEY` restrita ao alvo production; `STRIPE_WEBHOOK_SECRET` ausente. As variáveis Supabase e OpenAI também abrangiam preview; não se confirmou que apontavam para recursos isolados de teste e não foram alteradas. Estado atual depende de acesso.
 - Preview da implementação: `https://generate-course-pt69b8r67-jemmy-s-projects.vercel.app`, commit `f2479690e1fecc05c1faf06f05e0b30094bde4b3`, estado READY. As consultas autenticadas a suas rotas foram negadas com 403 na leitura da proteção de acesso. Necessário autorizar o projeto/equipe na conexão Vercel para executar verificações remotas.
 - Supabase, Webflow e Stripe sem ferramentas autenticadas disponíveis nesta sessão.
 - Não foram lidos valores de variáveis secretas.
@@ -64,7 +75,7 @@ Esses testes não comprovam compatibilidade com o esquema remoto nem a disponibi
 
 1. Autorizar acesso ao preview protegido do projeto/equipe na conexão Vercel. Disponibilizar uma chave Stripe comprovadamente sandbox no preview isolado; a chave existente está configurada apenas para production. Não foi copiada nem exposta.
 2. Inspecionar o esquema real e as permissões no Supabase, em especial assinaturas das RPCs, `courses.content`, tipos UUID, resultados de avaliação e emissão de certificados. Criar branch de desenvolvimento e aplicar a migração nela; não no banco em produção.
-3. Conferir os três preços na sandbox Stripe; criar o endpoint de eventos de teste e disponibilizar `STRIPE_WEBHOOK_SECRET` no ambiente de preview sem imprimir o valor. Ouvir checkout concluído/pago, alterações de assinatura e faturas pagas/falhadas. A versão do webhook deve ser compatível com `2026-10-28.endive`.
+3. Conferir os três preços na sandbox Stripe; criar o endpoint de eventos de teste e disponibilizar `STRIPE_WEBHOOK_SECRET` no ambiente de preview sem imprimir o valor. Ouvir checkout concluído/pago, alterações de assinatura e faturas pagas/falhadas. Usar eventos snapshot compatíveis com `2026-11-18.endive`.
 4. Conferir os scripts e botões reais no Webflow; integrar o adaptador e todos os emissores/downloads de certificados. O endpoint de autorização sozinho não protege um certificado inteiramente gerado no navegador.
 5. Aplicar `supabase/activate-sandbox.sql` na branch de teste e ativar as duas flags apenas no preview ligado a esse banco. Simular compras dos três produtos, reenvios simultâneos, renovação/falha/cancelamento, mudança de conta, geração sem pagamento, retoma e aprovação/certificado.
 6. Antes de produção: acrescentar política e tratamento de reembolsos/disputas, validade dos certificados após cancelamento, faturação fiscal e mecanismo de cancelamento da assinatura. A implementação atual não revoga automaticamente compras reembolsadas e não deve receber pagamentos reais.

@@ -22,7 +22,9 @@ export default async function handler(req, res) {
       p_request_id: requestId, p_product: product, p_course_id: courseId || null });
     const metadata = { order_id: order.id, user_id: account.id, product, course_id: courseId || '' };
     const params = { mode: item.mode, 'line_items[0][price]': item.price, 'line_items[0][quantity]': '1',
-      client_reference_id: account.id, 'payment_method_types[0]': 'card',
+      client_reference_id: account.id, 'allowed_payment_method_types[0]': 'card',
+      // Stable across retries; the random order UUID supplies eight letters for Stripe tracking.
+      integration_identifier: `elearn_sandbox_${order.id.slice(0, 8).replace(/[0-9a-f]/g, c => 'abcdefghijklmnop'[parseInt(c, 16)])}`,
       success_url: 'https://e-learn-landing.webflow.io/?checkout=success&session_id={CHECKOUT_SESSION_ID}',
       cancel_url: 'https://e-learn-landing.webflow.io/?checkout=cancelled' };
     for (const [key, value] of Object.entries(metadata)) {
