@@ -1,5 +1,17 @@
 # E-Learn: integração de pagamentos em teste
 
+## Banco isolado provisionado em 21/12/2026
+
+A criação de branch foi recusada: a organização está no plano Free e branching exige Pro ou superior. A confirmação de custo horário não altera o plano. Não houve upgrade nem criação de branch paga.
+
+Alternativa gratuita cotada pela API em US$0/mês e criada na mesma organização: projeto `e-learn-stripe-sandbox`, referência `pklhpxbdnxlomctnvikm`, região `eu-west-1`, ativo. URL: `https://pklhpxbdnxlomctnvikm.supabase.co`.
+
+Aplicadas somente nesse novo projeto: `elearn_sandbox_baseline`, `billing_sandbox` e `activate_sandbox_billing`. O arquivo `supabase/sandbox-baseline.sql` reproduz tabelas, constraints, índices, funções e políticas do esquema inspecionado sem copiar dados. Os grants de navegador foram limitados: leitura de cursos/avaliações/certificados/trabalhos, CRUD de perfil/progresso com RLS, sem escrita de conteúdo, gabaritos ou direitos. A service role executa geração e cobrança.
+
+Verificação transacional remota passou: geração sem saldo recusada; confirmação repetida não duplica crédito; geração debita uma vez; retoma reutiliza trabalho; crédito consumido não é reutilizado. Fixtures de usuário/pedido/trabalho revertidas com ROLLBACK. Confirmado que authenticated não pode executar a RPC de cobrança nem inserir pedidos.
+
+Pendente a chave de servidor do novo projeto em `SUPABASE_SERVICE_ROLE_KEY`, escopo Preview e branch `feat/stripe-sandbox`. A ferramenta Supabase disponível expõe apenas chaves publicáveis; não retornou chave de servidor. Configurar a nova `SUPABASE_URL` em conjunto com a chave antes de ativar flags/redeploy. As credenciais de produção não devem ser reutilizadas. O webhook Stripe e teste financeiro ponta a ponta continuam pendentes.
+
 ## Catálogo de teste recriado por autorização do proprietário em 21/12/2026
 
 Os produtos foram criados na conta acessível `acct_1UQloREpFF19h8oC`, com `livemode=false`. O catálogo do servidor passa a usar estes preços; os IDs antigos de outra conta ficam apenas no histórico abaixo.
