@@ -79,7 +79,8 @@ export default async function handler(req, res) {
       signal: AbortSignal.timeout(15000)
     });
     if (!response.ok) throw new Error(`Falha Supabase (${response.status})`);
-    return response.json();
+    const text = await response.text();
+    return text ? JSON.parse(text) : null;
   }
   const args = () => ({ p_job_id: body.jobId, p_user_id: userId });
   const rpc = (name, params = args()) => db(`rpc/${name}`, params);

@@ -4,6 +4,7 @@ import { Readable } from 'node:stream';
 import checkout from '../api/create-checkout-session.js';
 import startGeneration from '../api/start-generation.js';
 import generateTest from '../api/generate-test.js';
+import processGeneration from '../api/process-generation.js';
 import { PRODUCTS, rawBody } from '../lib/billing.js';
 
 const uid = '00000000-0000-4000-8000-000000000001';
@@ -163,4 +164,26 @@ test('assessments use owned persisted jsonb content, supporting HTML and objects
     assert.equal(res.code, 503);
     assert.equal(attempts, 0);
   }
+});
+
+test('generation accepts a 204 void billing RPC before reaching the AI provider', async t => {
+  setup(t); process.env.BILLING_ENFORCED = 'true'; process.env.OPENAI_API_KEY = 'fixture';
+  let aiCalls = 0;
+  const savedError = console.error; console.error = () => {}; t.after(() => console.error = savedError);
+  globalThis.fetch = async url => {
+    url = String(url);
+    if (url.endsWith('/auth/v1/user')) return json({ id: uid });
+    if (url.includes('/course_generation_jobs?')) return json([{ id: oid, user_id: uid, topic: 'QA',
+      status: 'processing', total_modules: 4, completed_modules: 0, request_data: {}, generated_modules: [] }]);
+    if (url.endsWith('/claim_course_plan')) return json(rid);
+    if (url.endsWith('/billing_reserve_generation_attempt')) return new Response(null, { status: 204 });
+    if (url === 'https://api.openai.com/v1/responses') { aiCalls++; return json({ error: { message: 'Fixture provider unavailable' } }, 503); }
+    if (url.endsWith('/fail_course_generation_step')) return json(true);
+    throw new Error(`Unexpected request: ${url}`);
+  };
+  const res = response();
+  await processGeneration({ method: 'POST', headers: { authorization: 'Bearer fixture' }, body: { jobId: oid } }, res);
+  assert.equal(aiCalls, 1);
+  assert.equal(res.code, 503);
+  assert.equal(res.data.error, 'Não foi possível gerar o plano.');
 });
