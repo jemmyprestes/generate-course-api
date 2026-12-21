@@ -1,5 +1,17 @@
 # E-Learn: integração de pagamentos em teste
 
+## Catálogo de teste recriado por autorização do proprietário em 21/12/2026
+
+Os produtos foram criados na conta acessível `acct_1UQloREpFF19h8oC`, com `livemode=false`. O catálogo do servidor passa a usar estes preços; os IDs antigos de outra conta ficam apenas no histórico abaixo.
+
+| Produto | Valor | Price ID atual |
+|---|---|---|
+| Curso avulso | €6,99 | `price_1Up8gFEpFF19h8oCENABYe8G` |
+| Certificado | €3,99 | `price_1Up8gIEpFF19h8oCq6jNIpxr` |
+| Plus | €14,99/mês | `price_1Up8gOEpFF19h8oCoPkwXs90` |
+
+Somente testes, sem cobrança real nem ativação de Stripe Tax. A chave de API do Preview e o webhook precisam pertencer a esta mesma conta. Continuam pendentes o banco isolado, migração e validação ponta a ponta. Não reaproveitar a chave da outra conta.
+
 ## Verificação de acessos e esquema em 21 de dezembro de 2026
 
 - Vercel liberada: projeto `generate-course-api` acessível. Preview do commit `655e3287ba214e0472b6aeee345a309bf3da63b4` READY; consulta autenticada a `/api/billing-entitlements` chegou à aplicação e retornou 503 por sandbox desativada, conforme esperado.
