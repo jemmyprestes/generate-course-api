@@ -1,4 +1,4 @@
-import { enforced, sandbox, user, ownedCourse, db, failure, HttpError } from '../lib/billing.js';
+import { enforced, sandbox, user, ownedCourse, db, failure, HttpError, body as requestBody } from '../lib/billing.js';
 export default async function handler(req, res) {
   // ============================
   // CORS
@@ -30,13 +30,17 @@ export default async function handler(req, res) {
   }
 
   try {
+    const input = requestBody(req);
     let billingAccount;
     let billingCourse;
     if (enforced()) {
       sandbox();
       billingAccount = await user(req);
-      billingCourse = await ownedCourse(billingAccount.id, req.body?.courseId);
-      if (typeof billingCourse.content !== 'string' || !billingCourse.content.trim()) {
+      billingCourse = await ownedCourse(billingAccount.id, input.courseId);
+      // Supabase stores content as jsonb: HTML strings and structured course objects are valid.
+      const saved = billingCourse.content;
+      if (!(typeof saved === 'string' && saved.trim()) &&
+          !(saved && typeof saved === 'object' && !Array.isArray(saved) && Object.keys(saved).length)) {
         throw new HttpError(503, 'Conteúdo persistido do curso indisponível.');
       }
       await db('rpc/billing_reserve_test_attempt', { p_user_id: billingAccount.id, p_course_id: billingCourse.id });
@@ -84,7 +88,7 @@ export default async function handler(req, res) {
       courseTopic,
       title,
       numberOfQuestions = 10
-    } = req.body || {};
+    } = input;
 
 
     let rawCourseContent =

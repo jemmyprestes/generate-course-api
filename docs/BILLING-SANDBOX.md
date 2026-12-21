@@ -1,5 +1,15 @@
 # E-Learn: integração de pagamentos em teste
 
+## Verificação de acessos e esquema em 21 de dezembro de 2026
+
+- Vercel liberada: projeto `generate-course-api` acessível. Preview do commit `655e3287ba214e0472b6aeee345a309bf3da63b4` READY; consulta autenticada a `/api/billing-entitlements` chegou à aplicação e retornou 503 por sandbox desativada, conforme esperado.
+- Variáveis conferidas sem ler segredos: `STRIPE_SECRET_KEY` somente em production; `STRIPE_WEBHOOK_SECRET` e flags de billing ausentes. Supabase e OpenAI têm configuração em preview; não substituir por recursos de produção para ativar os testes.
+- Supabase correto acessível: `e-learn-platform`, referência `ahidybjdimuasejnyzyg`, ativo. Esquema e assinaturas das RPCs inspecionados somente para leitura. A coluna `courses.content` é jsonb e a rotina de finalização admite string ou objeto. Avaliações agora aceitam ambos, usando apenas conteúdo persistido do curso autenticado. O processador atual continua salvando HTML como string JSON.
+- **11 testes locais passaram**, incluindo regressão de avaliação para strings e objetos JSON, rejeição de conteúdo vazio/inválido e descarte do conteúdo fornecido pelo navegador. `git diff --check` passou.
+- Nenhuma branch Supabase existente foi encontrada. A solicitação de criação de `stripe-sandbox` exigiu confirmação interativa e expirou; nenhuma criação foi confirmada. Não foram aplicadas migrações no banco remoto.
+- Stripe conectado em teste à conta `acct_1UQloREpFF19h8oC`, mas a listagem retorna zero preços. A captura do proprietário mostra os três produtos em outro contexto ainda não confirmado pela conexão. Não recriar produtos nem alterar os Price IDs antes de identificar a conta/sandbox correspondente.
+- Ainda pendentes: autorização do catálogo Stripe correto; ambiente Supabase isolado aprovado; migrações e variáveis de preview; webhook de teste; integração dos scripts Webflow e compra ponta a ponta. Produção sem alterações.
+
 ## Revalidação em 14 de dezembro de 2026
 
 - PR #1 continua aberto em rascunho na branch `feat/stripe-sandbox`; `main` permanece na base original. A implementação existente foi reaproveitada e revisada.

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { Readable } from 'node:stream';
 import checkout from '../api/create-checkout-session.js';
 import startGeneration from '../api/start-generation.js';
+import generateTest from '../api/generate-test.js';
 import { PRODUCTS, rawBody } from '../lib/billing.js';
 
 const uid = '00000000-0000-4000-8000-000000000001';
@@ -118,4 +119,45 @@ test('webhook size limit applies to buffers and streams without reserializing by
   const oversized = Buffer.alloc(1024 * 1024 + 1);
   await assert.rejects(rawBody({ body: oversized }), error => error.status === 413);
   await assert.rejects(rawBody(Readable.from([oversized])), error => error.status === 413);
+});
+
+test('assessments use owned persisted jsonb content, supporting HTML and objects', async t => {
+  setup(t);
+  process.env.BILLING_ENFORCED = 'true';
+  process.env.OPENAI_API_KEY = 'fixture';
+  let saved; let prompt; let attempts; let bindings;
+  globalThis.fetch = async (url, options = {}) => {
+    url = String(url);
+    if (url.endsWith('/auth/v1/user')) return json({ id: uid });
+    if (url.includes('/courses?')) return json([{ id: cid, user_id: uid, content: saved }]);
+    if (url.includes('billing_reserve_test_attempt')) { attempts++; return json(null); }
+    if (url.includes('/chat/completions')) {
+      prompt = JSON.stringify(JSON.parse(options.body).messages);
+      return json({ choices: [{ message: { content: JSON.stringify({ questions: Array.from({ length: 10 }, () => ({
+        question: 'Pergunta de teste?', options: ['A', 'B', 'C', 'D'], correctAnswer: 0
+      })) }) } }] });
+    }
+    if (url.includes('/billing_test_bindings')) { bindings = JSON.parse(options.body); return json(null); }
+    if (url.includes('/course_test_keys')) return json(null);
+    throw new Error(`Unexpected request: ${url}`);
+  };
+  for (const content of ['<p>Conteúdo persistido</p>', { modules: [{ title: 'Conteúdo persistido' }] }]) {
+    saved = content; attempts = 0;
+    const res = response();
+    await generateTest({ method: 'POST', headers: { authorization: 'Bearer fixture' },
+      body: JSON.stringify({ courseId: cid, content: 'FORGED_CLIENT_CONTENT' }) }, res);
+    assert.equal(res.code, 200);
+    assert.match(prompt, /Conteúdo persistido/);
+    assert.doesNotMatch(prompt, /FORGED_CLIENT_CONTENT/);
+    assert.equal(attempts, 1);
+    assert.equal(bindings.course_id, cid);
+    assert.equal(bindings.user_id, uid);
+  }
+  for (const content of [null, {}, [], '', 42]) {
+    saved = content; attempts = 0;
+    const res = response();
+    await generateTest({ method: 'POST', headers: { authorization: 'Bearer fixture' }, body: { courseId: cid } }, res);
+    assert.equal(res.code, 503);
+    assert.equal(attempts, 0);
+  }
 });
