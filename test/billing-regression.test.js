@@ -116,6 +116,9 @@ test('webhook size limit applies to buffers and streams without reserializing by
   const raw = Buffer.from(' {"a": 1}\n');
   assert.equal(await rawBody({ body: raw }), raw);
   assert.deepEqual(await rawBody(Readable.from([raw.subarray(0, 3), raw.subarray(3)])), raw);
+  const lazyRequest = Readable.from([raw]);
+  Object.defineProperty(lazyRequest, 'body', { get() { throw new Error('Lazy parser must not consume signed bytes'); } });
+  assert.deepEqual(await rawBody(lazyRequest), raw);
   const oversized = Buffer.alloc(1024 * 1024 + 1);
   await assert.rejects(rawBody({ body: oversized }), error => error.status === 413);
   await assert.rejects(rawBody(Readable.from([oversized])), error => error.status === 413);
