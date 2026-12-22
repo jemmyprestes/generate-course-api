@@ -178,5 +178,11 @@ document.querySelectorAll('[data-close]').forEach(button => button.onclick = () 
 document.querySelectorAll('[data-filter]').forEach(button => button.onclick = () => { selectedCategory = button.dataset.filter; document.querySelectorAll('[data-filter]').forEach(b => { b.classList.toggle('selected', b === button); b.setAttribute('aria-pressed', String(b === button)); }); renderCatalog(); });
 $('#search').oninput = renderCatalog; $('#hero-demo').onclick = () => openDemo('photoshop'); $('#how-demo').onclick = () => openDemo('photoshop'); window.addEventListener('hashchange', route);
 renderCatalog(); route();
+const demoParams = new URLSearchParams(location.search);
+if (demos.some(demo => demo.id === demoParams.get('demo'))) {
+  openDemo(demoParams.get('demo'));
+  const requested = current.slides.findIndex(slide => slide.id === demoParams.get('step'));
+  if (requested >= 0) { position = requested; renderSlide(); }
+}
 const checkout = new URLSearchParams(location.search).get('checkout');
 if (checkout) { history.replaceState(null, '', `${location.pathname}#biblioteca`); route(); notify(checkout === 'success' ? 'O pagamento foi enviado. Seu acesso aparece após a confirmação segura do Stripe.' : 'Pagamento cancelado. Você pode continuar quando quiser.'); }
