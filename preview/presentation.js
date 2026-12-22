@@ -11,6 +11,7 @@ export function buildSlides(course, plan, modules) {
     const section = `Módulo ${mi + 1} · ${text(module.title)}`;
     slides.push({ id: `m${mi}`, module: section, title: text(module.title), paragraphs: [text(module.summary)].filter(Boolean), kind: 'intro' });
     (Array.isArray(module.lessons) ? module.lessons : []).forEach((lesson, li) => {
+      const lessonStart = slides.length;
       const paragraphs = strings(lesson.content);
       // Preserve every paragraph, with a small reading unit on each screen.
       for (let pi = 0; pi < paragraphs.length; pi += 2) slides.push({
@@ -31,7 +32,7 @@ export function buildSlides(course, plan, modules) {
       const video = demonstrationFor(course, lesson, plan);
       if (video) slides.push({ id: `m${mi}-l${li}-video`, module: section, title: video.title, kind: 'video', phase: 'VER FAZER', video,
         paragraphs: [video.scope] });
-      else if (practical && practical.videoNeed !== 'not-needed') slides.push({
+      else if (practical?.videoNeed === 'required') slides.push({
         id: `m${mi}-l${li}-video-pending`, module: section, title: 'Demonstração em vídeo em revisão', kind: 'media-pending', phase: 'VER FAZER',
         paragraphs: [`Ação a demonstrar: ${practical.demonstrationQuery}`, 'Ainda não há um vídeo verificado para esta técnica no catálogo. Esta etapa não equivale a uma demonstração concluída. Use os passos escritos como apoio; aguarde a demonstração antes de executar técnicas que exijam supervisão.'] });
       if (practical) {
@@ -43,6 +44,7 @@ export function buildSlides(course, plan, modules) {
         slides.push({ id: `m${mi}-l${li}-check`, module: section, title: 'Faça, compare e ajuste.', kind: 'self-check', phase: 'CONFERIR',
           paragraphs: [practical.exercise, `Resultado esperado: ${practical.expectedResult}`], items: strings(practical.selfCheck), mistakes: strings(practical.commonMistakes) });
       }
+      slides.slice(lessonStart).forEach(slide => { slide.lesson = text(lesson.title); });
     });
   });
   if (text(plan?.nextSteps)) slides.push({ id: 'next-steps', module: 'Seu próximo passo', title: 'Agora é com você.', paragraphs: [plan.nextSteps], kind: 'practice' });

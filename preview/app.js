@@ -93,7 +93,12 @@ function poster(laboratory = false) {
 }
 function renderSlide() {
   const slide = current.slides[position]; const node = $('#slide'); node.replaceChildren();
-  node.append(el('div', 'slide-kicker', `${slide.phase || 'EXPLICAR'} · ${slide.module}`), el('h2', '', slide.title));
+  node.append(el('div', 'slide-kicker', `${slide.phase || 'EXPLICAR'} · ${slide.module}${slide.lesson ? ` · ${slide.lesson}` : ''}`), el('h2', '', slide.title));
+  if (position === 0) {
+    const pending = current.slides.filter(s => s.kind === 'media-pending').length;
+    const videos = current.slides.filter(s => s.video).length;
+    if (videos || pending) node.append(el('p', 'media-credit', `${videos} demonstração(ões) em vídeo selecionada(s) para este curso. ${pending ? `${pending} técnica(s) ainda com vídeo pendente de validação; a cobertura audiovisual é parcial.` : 'Confira a fonte e o idioma em cada vídeo.'}`));
+  }
   if (slide.objective) node.append(el('p', 'slide-objective', slide.objective));
   const content = el('div', slide.kind === 'practice' ? 'practice-box' : ''); (slide.paragraphs || []).forEach(p => content.append(el('p', '', p))); node.append(content);
   if (slide.items?.length) {
@@ -118,9 +123,10 @@ function renderSlide() {
   $('#slide-count').textContent = `${String(position + 1).padStart(2, '0')} / ${current.slides.length} telas`;
   $('#progress-fill').style.width = `${(position + 1) / current.slides.length * 100}%`;
   $('#prev').disabled = position === 0; $('#next').textContent = position === current.slides.length - 1 ? 'Concluir →' : 'Próximo →';
-  const outline = $('#outline'); outline.replaceChildren(); let lastModule;
+  const outline = $('#outline'); outline.replaceChildren(); let lastModule, lastLesson;
   current.slides.forEach((s, index) => {
-    if (s.module !== lastModule) { outline.append(el('h3', '', s.module)); lastModule = s.module; }
+    if (s.module !== lastModule) { outline.append(el('h3', '', s.module)); lastModule = s.module; lastLesson = null; }
+    if (s.lesson && s.lesson !== lastLesson) { outline.append(el('h4', 'outline-lesson', s.lesson)); lastLesson = s.lesson; }
     const b = el('button', index === position ? 'active' : '', s.title); if (index === position) b.setAttribute('aria-current', 'step');
     b.onclick = () => { position = index; renderSlide(); if (matchMedia('(max-width:760px)').matches) $('.player-body').classList.add('outline-hidden'); }; outline.append(b);
   });

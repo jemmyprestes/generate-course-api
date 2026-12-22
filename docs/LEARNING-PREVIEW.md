@@ -23,3 +23,5 @@ A integração de recursos audiovisuais é curada. Não inventa URLs nem promete
 ## Limites para publicação
 
 Emissão do documento de certificado ainda não implementada neste preview; a interface informa essa condição e não finge emitir um PDF. Antes de vender em produção permanecem reembolsos/disputas, cancelamento pelo cliente, configuração fiscal e revisão de todos os emissores de certificados. Posição de leitura é local, sem sincronização entre dispositivos. Recursos externos dependem da disponibilidade e idioma do provedor.
+
+Atualização de ensino prático: o contrato agora é obrigatório para qualquer tema novo. Cursos completos de barista e floricultura foram gerados no preview, com amostras públicas e vídeos reais relacionados às técnicas. Consulte docs/PRACTICAL-LEARNING.md para evidência e cobertura parcial de vídeos. A autoavaliação não concede certificado.
