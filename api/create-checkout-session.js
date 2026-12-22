@@ -21,12 +21,16 @@ export default async function handler(req, res) {
     const order = await db('rpc/billing_create_order', { p_id: randomUUID(), p_user_id: account.id,
       p_request_id: requestId, p_product: product, p_course_id: courseId || null });
     const metadata = { order_id: order.id, user_id: account.id, product, course_id: courseId || '' };
+    // Only the deployment's own trusted Vercel branch URL may override the return destination.
+    const previewHost = process.env.VERCEL_ENV === 'preview' && process.env.VERCEL_BRANCH_URL;
+    const returnBase = typeof previewHost === 'string' && /^[a-z0-9-]+\.vercel\.app$/.test(previewHost)
+      ? `https://${previewHost}/preview/` : 'https://e-learn-landing.webflow.io/';
     const params = { mode: item.mode, 'line_items[0][price]': item.price, 'line_items[0][quantity]': '1',
       client_reference_id: account.id, 'allowed_payment_method_types[0]': 'card',
       // Stable across retries; the random order UUID supplies eight letters for Stripe tracking.
       integration_identifier: `elearn_sandbox_${order.id.slice(0, 8).replace(/[0-9a-f]/g, c => 'abcdefghijklmnop'[parseInt(c, 16)])}`,
-      success_url: 'https://e-learn-landing.webflow.io/?checkout=success&session_id={CHECKOUT_SESSION_ID}',
-      cancel_url: 'https://e-learn-landing.webflow.io/?checkout=cancelled' };
+      success_url: `${returnBase}?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${returnBase}?checkout=cancelled` };
     for (const [key, value] of Object.entries(metadata)) {
       params[`metadata[${key}]`] = value;
       if (product === 'plus') params[`subscription_data[metadata][${key}]`] = value;

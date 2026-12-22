@@ -47,8 +47,12 @@ Evidência somente no banco de teste: usuário QA `eef37bf0-3598-476c-a6fc-1ee8f
 
 ## Pendente
 
-1. Ensaiar renovação e falha de cobrança reais em sandbox. Testes locais cobrem concessão somente por ciclo pago.
+1. Renovação e falha de cobrança reais verificadas em 22/12/2026, conforme evidência abaixo.
 2. Integrar scripts, botões e emissor de certificados reais do Webflow em ambiente de teste. `webflow/billing-client.js` preparado, ainda não instalado. Página pública mantém planos antigos; não foi publicada com pagamentos de teste.
 3. Antes de produção: reembolsos/disputas, cancelamento pelo cliente, obrigações fiscais e política dos certificados. Atualmente compras reembolsadas não são revogadas automaticamente.
 
 Backend e webhook testados não significam site público pronto para vender. Produção depende dessas etapas e de revisão posterior.
+
+## Renovação e falha verificadas em 22/12/2026
+
+Clock de teste clock_1UpAFhEpFF19h8oCMUDlUwv5; assinatura sub_1UpAGUEpFF19h8oCczOyQPFZ. Criação paga concedeu até 21/01/2027. Avanço do clock produziu fatura paga de renovação e webhook estendeu até 21/02/2027. Cartão fictício 0341 na assinatura recusou o ciclo seguinte: Stripe e banco passaram para past_due, sem extensão de paid_until; billing_entitlements retirou Plus. Assinatura QA cancelada ao concluir. Nenhum valor real cobrado, nenhuma alteração fiscal de produção. Stripe Tax permanece etapa anterior ao lançamento real.
