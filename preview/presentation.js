@@ -1,10 +1,7 @@
+import { demonstrationFor } from './media-catalog.js';
+export { photoshopVideo } from './media-catalog.js';
 const strings = value => Array.isArray(value) ? value.filter(x => typeof x === 'string' && x.trim()) : [];
 const text = value => typeof value === 'string' ? value : '';
-export const photoshopVideo = { title: 'Veja a ferramenta em uso',
-  embed: 'https://video.tv.adobe.com/v/14645/?autoplay=false&captions=eng&hidetitle=true&speedcontrol=on',
-  url: 'https://www.adobe.com/learn/photoshop/web/graphic-design-basics',
-  credit: 'Demonstração externa oficial da Adobe · áudio em inglês. Controles e legendas dependem do player Adobe.',
-  chapters: ['00:18 · Abrir uma imagem', '00:42 · Criar e nomear uma camada', '01:23 · Desenhar e preencher uma seleção', '02:34 · Mistura e opacidade', '02:58 · Inserir e reordenar imagens'] };
 
 export function buildSlides(course, plan, modules) {
   const slides = [{ id: 'intro', module: 'Comece aqui', title: course.title || plan?.title || 'Seu curso',
@@ -30,9 +27,22 @@ export function buildSlides(course, plan, modules) {
         slides.push({ id: `m${mi}-l${li}-visual`, module: section, title: text(visual.title || lesson.title),
           paragraphs: [text(visual.description), ...parts].filter(Boolean), kind: 'practice' });
       }
-      if (/photoshop/i.test(course.title) && /camad|layers/i.test(lesson.title)) slides.push({
-        id: `m${mi}-l${li}-video`, module: section, title: photoshopVideo.title, kind: 'video', video: photoshopVideo,
-        paragraphs: ['Acompanhe uma composição real no Photoshop e repita os passos usando os arquivos da Adobe.'] });
+      const practical = lesson.practical;
+      const video = demonstrationFor(course, lesson, plan);
+      if (video) slides.push({ id: `m${mi}-l${li}-video`, module: section, title: video.title, kind: 'video', phase: 'VER FAZER', video,
+        paragraphs: [video.scope] });
+      else if (practical && practical.videoNeed !== 'not-needed') slides.push({
+        id: `m${mi}-l${li}-video-pending`, module: section, title: 'Demonstração em vídeo em revisão', kind: 'media-pending', phase: 'VER FAZER',
+        paragraphs: [`Ação a demonstrar: ${practical.demonstrationQuery}`, 'Ainda não há um vídeo verificado para esta técnica no catálogo. Esta etapa não equivale a uma demonstração concluída. Use os passos escritos como apoio; aguarde a demonstração antes de executar técnicas que exijam supervisão.'] });
+      if (practical) {
+        slides.push({ id: `m${mi}-l${li}-prepare`, module: section, title: 'Prepare a sua prática.', kind: 'practice', phase: 'PRATICAR',
+          paragraphs: [practical.scenario], items: strings(practical.materials), precautions: strings(practical.precautions) });
+        (practical.steps || []).forEach((step, si) => slides.push({ id: `m${mi}-l${li}-step${si}`, module: section,
+          title: `Passo ${si + 1} · ${step.action}`, kind: 'action', phase: 'PRATICAR', paragraphs: [step.observation],
+          stepNumber: si + 1, totalSteps: practical.steps.length, result: practical.expectedResult }));
+        slides.push({ id: `m${mi}-l${li}-check`, module: section, title: 'Faça, compare e ajuste.', kind: 'self-check', phase: 'CONFERIR',
+          paragraphs: [practical.exercise, `Resultado esperado: ${practical.expectedResult}`], items: strings(practical.selfCheck), mistakes: strings(practical.commonMistakes) });
+      }
     });
   });
   if (text(plan?.nextSteps)) slides.push({ id: 'next-steps', module: 'Seu próximo passo', title: 'Agora é com você.', paragraphs: [plan.nextSteps], kind: 'practice' });

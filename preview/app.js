@@ -93,14 +93,25 @@ function poster(laboratory = false) {
 }
 function renderSlide() {
   const slide = current.slides[position]; const node = $('#slide'); node.replaceChildren();
-  node.append(el('div', 'slide-kicker', slide.module), el('h2', '', slide.title));
+  node.append(el('div', 'slide-kicker', `${slide.phase || 'EXPLICAR'} · ${slide.module}`), el('h2', '', slide.title));
   if (slide.objective) node.append(el('p', 'slide-objective', slide.objective));
   const content = el('div', slide.kind === 'practice' ? 'practice-box' : ''); (slide.paragraphs || []).forEach(p => content.append(el('p', '', p))); node.append(content);
+  if (slide.items?.length) {
+    const list = el('ul', slide.kind === 'self-check' ? 'practice-checklist' : '');
+    slide.items.forEach((value, i) => { const li = el('li');
+      if (slide.kind === 'self-check') { const label = el('label'), input = el('input'); input.type = 'checkbox'; input.setAttribute('aria-label', value); label.append(input, document.createTextNode(value)); li.append(label); }
+      else li.textContent = value; list.append(li);
+    }); node.append(list);
+    if (slide.kind === 'self-check') node.append(el('p', 'media-credit', 'Esta autoavaliação ajuda a praticar; marcar itens não concede nota nem certificado.'));
+  }
+  if (slide.precautions?.length) { const box = el('div', 'precautions'); box.append(el('h3', '', 'Antes de começar')); slide.precautions.forEach(value => box.append(el('p', '', value))); node.append(box); }
+  if (slide.stepNumber) node.append(el('p', 'step-number', `${slide.stepNumber} de ${slide.totalSteps} passos · Observe a mudança antes de seguir.`));
+  if (slide.mistakes?.length) { const box = el('div', 'practice-box'); box.append(el('h3', '', 'Se não saiu como esperado')); slide.mistakes.forEach(value => box.append(el('p', '', value))); node.append(box); }
   if (slide.kind === 'poster' || slide.kind === 'lab') node.append(poster(slide.kind === 'lab'));
   if (slide.video) {
     // Sources are curated by us; generated course text never controls an iframe URL.
-    const box = el('div', 'video-box'); const iframe = el('iframe'); iframe.src = slide.video.embed; iframe.title = 'Demonstração de camadas no Photoshop — Adobe'; iframe.allow = 'fullscreen; picture-in-picture'; iframe.referrerPolicy = 'strict-origin-when-cross-origin'; iframe.setAttribute('allowfullscreen', ''); box.append(iframe); node.append(box, el('p', 'media-credit', slide.video.credit));
-    const link = el('a', 'resource-link', 'Abrir demonstração e arquivos na Adobe ↗'); link.href = slide.video.url; link.target = '_blank'; link.rel = 'noopener noreferrer'; node.append(link);
+    const box = el('div', 'video-box'); const iframe = el('iframe'); iframe.src = slide.video.embed; iframe.title = slide.video.title; iframe.allow = 'fullscreen; picture-in-picture'; iframe.referrerPolicy = 'strict-origin-when-cross-origin'; iframe.setAttribute('allowfullscreen', ''); box.append(iframe); node.append(box, el('p', 'media-credit', slide.video.credit));
+    const link = el('a', 'resource-link', 'Abrir demonstração na fonte ↗'); link.href = slide.video.url; link.target = '_blank'; link.rel = 'noopener noreferrer'; node.append(link);
     const chapters = el('ul', 'video-chapters'); slide.video.chapters.forEach(chapter => chapters.append(el('li', '', chapter))); node.append(chapters);
   }
   if (slide.download) { const a = el('a', 'resource-link', '↓ Baixar fundo de prática (SVG)'); a.href = slide.download; a.download = 'elearn-fundo-pratica.svg'; node.append(a); }
@@ -177,6 +188,16 @@ document.querySelectorAll('[data-buy]').forEach(button => button.onclick = () =>
 document.querySelectorAll('[data-close]').forEach(button => button.onclick = () => button.closest('dialog').close());
 document.querySelectorAll('[data-filter]').forEach(button => button.onclick = () => { selectedCategory = button.dataset.filter; document.querySelectorAll('[data-filter]').forEach(b => { b.classList.toggle('selected', b === button); b.setAttribute('aria-pressed', String(b === button)); }); renderCatalog(); });
 $('#search').oninput = renderCatalog; $('#hero-demo').onclick = () => openDemo('photoshop'); $('#how-demo').onclick = () => openDemo('photoshop'); window.addEventListener('hashchange', route);
+// These public QA excerpts contain only newly generated educational examples, never account data.
+try {
+  const response = await fetch('./practical-previews.json');
+  if (response.ok) for (const sample of await response.json()) {
+    if (!['barista', 'floricultura'].includes(sample.id)) continue;
+    demos.push({ id: sample.id, category: 'pratica', cover: sample.id, categoryLabel: 'APRENDA FAZENDO',
+      title: sample.course.title, description: sample.course.description, label: 'Prática e demonstração real', icon: sample.id === 'barista' ? '◡' : '✿',
+      slides: buildSlides(sample.course, sample.plan, sample.modules) });
+  }
+} catch { /* The core library and existing demonstrations remain available. */ }
 renderCatalog(); route();
 const demoParams = new URLSearchParams(location.search);
 if (demos.some(demo => demo.id === demoParams.get('demo'))) {

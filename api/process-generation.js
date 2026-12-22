@@ -1,4 +1,5 @@
 import { enforced, sandbox } from '../lib/billing.js';
+import { validatePractical } from '../lib/practical-learning.js';
 import {
   callOpenAI, parseAIJson, planningSchema, moduleSchema,
   buildPlanningPrompt, buildModulePrompt, validatePlan,
@@ -179,6 +180,7 @@ export default async function handler(req, res) {
       prompt: buildModulePrompt({ ...options, plan: job.course_plan, modulePlan, moduleIndex: index }),
       schema: moduleSchema, schemaName: 'course_module', maxOutputTokens: 12000
     })), modulePlan, index);
+    module.lessons.forEach(lesson => validatePractical(lesson.practical));
     if (module.lessons.some(lesson => !Array.isArray(lesson.content) ||
       !lesson.content.length || lesson.content.some(p => typeof p !== 'string' || !p.trim()))) {
       throw new Error('Módulo com conteúdo vazio ou inválido');
