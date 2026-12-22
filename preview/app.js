@@ -123,12 +123,19 @@ function renderSlide() {
   $('#slide-count').textContent = `${String(position + 1).padStart(2, '0')} / ${current.slides.length} telas`;
   $('#progress-fill').style.width = `${(position + 1) / current.slides.length * 100}%`;
   $('#prev').disabled = position === 0; $('#next').textContent = position === current.slides.length - 1 ? 'Concluir →' : 'Próximo →';
-  const outline = $('#outline'); outline.replaceChildren(); let lastModule, lastLesson;
+  const outline = $('#outline'); outline.replaceChildren(); let lastModule, lastLesson, moduleGroup, lessonGroup;
   current.slides.forEach((s, index) => {
-    if (s.module !== lastModule) { outline.append(el('h3', '', s.module)); lastModule = s.module; lastLesson = null; }
-    if (s.lesson && s.lesson !== lastLesson) { outline.append(el('h4', 'outline-lesson', s.lesson)); lastLesson = s.lesson; }
+    if (s.module !== lastModule) {
+      moduleGroup = el('details', 'outline-module'); moduleGroup.open = s.module === slide.module;
+      moduleGroup.append(el('summary', '', s.module)); outline.append(moduleGroup);
+      lastModule = s.module; lastLesson = null; lessonGroup = null;
+    }
+    if (s.lesson && s.lesson !== lastLesson) {
+      lessonGroup = el('details', 'outline-lesson'); lessonGroup.open = s.module === slide.module && s.lesson === slide.lesson;
+      lessonGroup.append(el('summary', '', s.lesson)); moduleGroup.append(lessonGroup); lastLesson = s.lesson;
+    }
     const b = el('button', index === position ? 'active' : '', s.title); if (index === position) b.setAttribute('aria-current', 'step');
-    b.onclick = () => { position = index; renderSlide(); if (matchMedia('(max-width:760px)').matches) $('.player-body').classList.add('outline-hidden'); }; outline.append(b);
+    b.onclick = () => { position = index; renderSlide(); if (matchMedia('(max-width:760px)').matches) $('.player-body').classList.add('outline-hidden'); }; (s.lesson ? lessonGroup : moduleGroup).append(b);
   });
   try { localStorage.setItem(resumeKey(), String(position)); } catch { /* Best effort only, never grants rights. */ }
   $('.stage-area').scrollTop = 0;

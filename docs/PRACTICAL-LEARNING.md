@@ -38,3 +38,5 @@ Adicionado recurso de preparação de rosas Kays Flower School (VmFkuZ0mnO0), vi
 Amostras públicas em preview/practical-previews.json contêm somente conteúdo educacional da conta fictícia de teste, sem identidade, tokens ou pagamentos. O leitor marca essas amostras como demonstração e não concede direitos ou certificado. A assinatura Stripe QA sub_1UpTtkEpFF19h8oCXYRgCQ5T foi paga com cartão fictício, forneceu as duas vagas e já foi cancelada. Nenhuma cobrança real ou alteração de produção.
 
 Limite explícito: o contrato didático vale para qualquer novo tema; vídeos para toda técnica de qualquer tema ainda dependem de curadoria. Pendências ficam visíveis, sem player fictício nem alegação de curso audiovisual integralmente pronto.
+
+Validação visual final: os vídeos de espresso e buquê reproduziram dentro dos iframes do curso no preview (elementos de vídeo sem pausa e tempo avançando). Foram testados materiais/cuidados, avanço para um passo individual, exercício, critérios e marcação do checklist. O checklist exibe que não concede nota/certificado. O sumário agora recolhe módulos e aulas para evitar exibir todas as telas simultaneamente.
