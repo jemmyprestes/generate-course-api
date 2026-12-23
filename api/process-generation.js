@@ -1,3 +1,5 @@
+import { enforced, sandbox } from '../lib/billing.js';
+import { validatePractical } from '../lib/practical-learning.js';
 import {
   callOpenAI, parseAIJson, planningSchema, moduleSchema,
   buildPlanningPrompt, buildModulePrompt, validatePlan,
@@ -78,7 +80,8 @@ export default async function handler(req, res) {
       signal: AbortSignal.timeout(15000)
     });
     if (!response.ok) throw new Error(`Falha Supabase (${response.status})`);
-    return response.json();
+    const text = await response.text();
+    return text ? JSON.parse(text) : null;
   }
   const args = () => ({ p_job_id: body.jobId, p_user_id: userId });
   const rpc = (name, params = args()) => db(`rpc/${name}`, params);
@@ -148,6 +151,7 @@ export default async function handler(req, res) {
       claim = { token, step: 'planning' };
       phase = 'planning';
       const count = clampModuleCount(input.modules ?? input.moduleCount ?? (job.total_modules || 6));
+      if (enforced()) { sandbox(); await rpc('billing_reserve_generation_attempt'); }
       const plan = parseAIJson(await boundedAI({
         apiKey: process.env.OPENAI_API_KEY,
         prompt: buildPlanningPrompt({ ...options, moduleCount: count }),
@@ -170,11 +174,13 @@ export default async function handler(req, res) {
     phase = 'module';
     const index = next.module_number - 1;
     const modulePlan = job.course_plan.modules[index];
+    if (enforced()) { sandbox(); await rpc('billing_reserve_generation_attempt'); }
     const module = validateGeneratedModule(parseAIJson(await boundedAI({
       apiKey: process.env.OPENAI_API_KEY,
       prompt: buildModulePrompt({ ...options, plan: job.course_plan, modulePlan, moduleIndex: index }),
       schema: moduleSchema, schemaName: 'course_module', maxOutputTokens: 12000
     })), modulePlan, index);
+    module.lessons.forEach(lesson => validatePractical(lesson.practical));
     if (module.lessons.some(lesson => !Array.isArray(lesson.content) ||
       !lesson.content.length || lesson.content.some(p => typeof p !== 'string' || !p.trim()))) {
       throw new Error('Módulo com conteúdo vazio ou inválido');
