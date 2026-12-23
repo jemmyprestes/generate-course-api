@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { validatePractical, renderPractical } from '../lib/practical-learning.js';
 import { buildPlanningPrompt, buildModulePrompt, moduleSchema } from '../lib/course-engine.js';
 import { buildSlides } from '../preview/presentation.js';
@@ -20,6 +21,27 @@ test('all generated lessons require observable practice and reject superficial o
     assert.doesNotMatch(planning + module, /Não crie exercícios|Não crie atividades|Não crie uma seção de prática guiada/);
     assert.match(module, /explicar, demonstrar, praticar, conferir/);
   }
+});
+
+test('reviewed practical previews cover every required video and preserve focused companion clips', async () => {
+  const samples = JSON.parse(await readFile(new URL('../preview/practical-previews.json', import.meta.url), 'utf8'));
+  for (const sample of samples) {
+    const slides = buildSlides(sample.course, sample.plan, sample.modules);
+    assert.equal(slides.filter(s => s.kind === 'media-pending').length, 0, sample.id);
+    for (const module of sample.modules) for (const lesson of module.lessons) {
+      if (lesson.practical.videoNeed !== 'required') continue;
+      assert.ok(demonstrationFor(sample.course, lesson, sample.plan), `${sample.id}: ${lesson.title}`);
+    }
+    const first = slides.find(s => s.id === 'm0-l0-video');
+    const second = slides.find(s => s.id === 'm0-l0-video-2');
+    assert.ok(first && second, 'bench and equipment safety use complementary demonstrations');
+    assert.ok(second.precautions.length);
+    assert.notEqual(first.video.embed, second.video.embed);
+  }
+  const quality = demonstrationFor({ title: 'Floricultura' }, { title: 'Reconhecimento de qualidade e manuseio das flores' });
+  assert.equal(quality.resourceId, 'flowers-quality');
+  assert.match(quality.embed, /start=439&end=558/);
+  assert.equal(demonstrationFor({ title: 'Controle de qualidade de software' }, { title: 'Reconhecimento de qualidade' }), null);
 });
 test('demonstration matching requires subject AND technique, and cannot embed a model supplied URL', () => {
   const milk = { title: 'Vaporizar leite', practical: practice('texturizar leite') };

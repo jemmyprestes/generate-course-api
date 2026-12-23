@@ -40,3 +40,13 @@ Amostras públicas em preview/practical-previews.json contêm somente conteúdo 
 Limite explícito: o contrato didático vale para qualquer novo tema; vídeos para toda técnica de qualquer tema ainda dependem de curadoria. Pendências ficam visíveis, sem player fictício nem alegação de curso audiovisual integralmente pronto.
 
 Validação visual final: os vídeos de espresso e buquê reproduziram dentro dos iframes do curso no preview (elementos de vídeo sem pausa e tempo avançando). Foram testados materiais/cuidados, avanço para um passo individual, exercício, critérios e marcação do checklist. O checklist exibe que não concede nota/certificado. O sumário agora recolhe módulos e aulas para evitar exibir todas as telas simultaneamente.
+
+## Complemento de demonstrações em 23/12/2026
+
+As cinco aulas antes sem recurso agora têm fontes específicas. Organização da estação de barista usa preparação de acessórios/tanque Breville AU (8Lg_jRIgX6I, 00:52–01:56) e limpeza/purga da lança Breville USA (qzONnMd4rsU, 00:06–00:20). Recursos em inglês e próprios para os equipamentos mostrados; o manual de cada máquina continua necessário.
+
+Floricultura: bancada e conservação usam a demonstração de limpeza de balde/ferramentas FloraLife (oFHGAgSqLYc, 01:00–01:39), complementada por posição das mãos, alinhamento, corte e hidratação com rosas de Ana Cecy Machuca (r-sn3fqoVLo, 06:24–07:19). Triagem mostra rosas manchadas e separação de material inadequado (07:19–09:18); preparação da zona de pegada mostra retirada seletiva de folhas e alinhamento/corte (05:48–07:19). Fonte em espanhol; o conteúdo escrito do E-Learn continua em português.
+
+O leitor suporta mais de uma demonstração complementar por aula, mantendo os links existentes da primeira. Os trechos têm início/fim definidos no player oficial e observações do que demonstram. Não se republica mídia de terceiros. O trecho FloraLife é comercial e usa um produto específico: seguir o rótulo, não generalizar a dispensa de enxágue, nunca misturar produtos de limpeza. O trecho de corte não demonstra transporte/armazenamento de tesoura, que permanecem orientados na prática escrita. As fontes não equivalem a filmagem de cada microação da aula nem a supervisão profissional.
+
+17 testes locais passaram, incluindo cobertura das aulas com vídeo obrigatório nos dois cursos QA, ausência de tela de vídeo pendente nessas amostras e preservação dos clipes complementares/cuidados. A expansão vale para os temas e técnicas correspondentes; assuntos novos sem fonte continuam explicitamente pendentes.

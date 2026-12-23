@@ -30,8 +30,10 @@ export function buildSlides(course, plan, modules) {
       }
       const practical = lesson.practical;
       const video = demonstrationFor(course, lesson, plan);
-      if (video) slides.push({ id: `m${mi}-l${li}-video`, module: section, title: video.title, kind: 'video', phase: 'VER FAZER', video,
-        paragraphs: [video.scope] });
+      if (video) [video, ...(video.companions || [])].forEach((clip, vi) => slides.push({
+        id: `m${mi}-l${li}-video${vi ? `-${vi + 1}` : ''}`, module: section, title: clip.title, kind: 'video', phase: 'VER FAZER',
+        video: clip, paragraphs: [clip.scope], precautions: strings(clip.precautions)
+      }));
       else if (practical?.videoNeed === 'required') slides.push({
         id: `m${mi}-l${li}-video-pending`, module: section, title: 'Demonstração em vídeo em revisão', kind: 'media-pending', phase: 'VER FAZER',
         paragraphs: [`Ação a demonstrar: ${practical.demonstrationQuery}`, 'Ainda não há um vídeo verificado para esta técnica no catálogo. Esta etapa não equivale a uma demonstração concluída. Use os passos escritos como apoio; aguarde a demonstração antes de executar técnicas que exijam supervisão.'] });
